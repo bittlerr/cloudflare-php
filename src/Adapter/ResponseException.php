@@ -20,11 +20,13 @@ class ResponseException extends \Exception
      */
     public static function fromRequestException(RequestException $err): self
     {
-        if (!$err->hasResponse()) {
+        // Guzzle 8 only has getResponse() on the exceptions that carry a response.
+        $response = method_exists($err, 'getResponse') ? $err->getResponse() : null;
+
+        if ($response === null) {
             return new ResponseException($err->getMessage(), 0, $err);
         }
 
-        $response = $err->getResponse();
         $contentType = $response->getHeaderLine('Content-Type');
 
         // Attempt to derive detailed error from standard JSON response.
